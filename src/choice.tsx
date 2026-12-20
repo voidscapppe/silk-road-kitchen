@@ -13,7 +13,7 @@ type Props = {
 export function Choice({ label, value, choices, onSelect, format = v => v }: Props) {
   const [open, setOpen] = useState(false)
   return (
-    <View style={{ flexGrow: label === 'Date' ? 0 : 1, flexBasis: label === 'Date' ? 'auto' : 0, gap: 6 }}>
+    <View style={[{ gap: 6 }, label !== 'Date' && { flex: 1 }]}>
       <Text style={s.smallBold}>{label}</Text>
       <Pressable accessibilityRole="button" accessibilityLabel={label + ', ' + format(value)}
         style={[field, s.row]} onPress={() => setOpen(true)}>

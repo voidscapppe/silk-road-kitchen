@@ -167,3 +167,15 @@ export function createBooking(draft: Draft, bookings: Booking[], now = Date.now(
   }
   return { ...booking, status: 'confirmed' }
 }
+
+export function canCancel(booking: Booking, now = Date.now()) {
+  return booking.status === 'confirmed' && startsAt(booking) > now
+}
+
+export function cancelBooking(bookings: Booking[], number: string, now = Date.now()): Booking[] {
+  const booking = bookings.find(b => b.number === number)
+  if (!booking || !canCancel(booking, now)) {
+    throw new Error('Only an upcoming confirmed booking can be cancelled.')
+  }
+  return bookings.map(b => b.number === number ? { ...b, status: 'cancelled' } : b)
+}

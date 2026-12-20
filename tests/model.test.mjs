@@ -92,3 +92,25 @@ test('parallel preparation, no empty ticket, and individual quantities for the c
   }])
   assert.deepEqual(kitchenQueue([booking], startsAt(friday)), [])
 })
+
+import { canCancel, cancelBooking } from '../src/model.ts'
+
+test('cancellation releases the table, removes the ticket and preserves the original receipt', () => {
+  const first = createBooking(friday, [], now, food)
+  const cancelled = cancelBooking([first], first.number, now)
+  assert.equal(first.status, 'confirmed')
+  assert.equal(cancelled[0].status, 'cancelled')
+  assert.equal(cancelled[0].preOrder.total, 82000)
+  assert.equal(kitchenQueue(cancelled, now).length, 0)
+  const second = createBooking(friday, cancelled, now)
+  assert.equal(second.table.number, 3)
+  assert.equal(second.number, 'SK-0002')
+  assert.throws(() => cancelBooking(cancelled, first.number, now))
+})
+
+test('a started booking and an unknown number cannot be cancelled', () => {
+  const first = createBooking(friday, [], now)
+  assert.equal(canCancel(first, startsAt(first)), false)
+  assert.throws(() => cancelBooking([first], first.number, startsAt(first)))
+  assert.throws(() => cancelBooking([first], 'SK-8888', now))
+})

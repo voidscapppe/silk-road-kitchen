@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ActivityIndicator, Text, View } from 'react-native'
 import {
-  type Booking, type Cart, type Draft, changeQuantity, createBooking, newDraft,
+  type Booking, type Cart, type Draft, cancelBooking, changeQuantity, createBooking, newDraft,
 } from './model'
 import { Button, s } from './ui'
 
@@ -13,6 +13,7 @@ type Store = {
   setDraft: (draft: Draft) => void
   bookings: Booking[]
   confirm: (withFood: boolean) => Promise<Booking>
+  cancel: (number: string) => Promise<void>
   busy: boolean
 }
 
@@ -71,6 +72,10 @@ export function RestaurantProvider({ children }: { children: ReactNode }) {
     return booking
   }
 
+  async function cancel(number: string) {
+    await save(cancelBooking(bookings, number))
+  }
+
   if (loading) return <ActivityIndicator style={{ flex: 1 }} />
   if (failed) return (
     <View style={[s.page, { justifyContent: 'center' }]}>
@@ -79,7 +84,7 @@ export function RestaurantProvider({ children }: { children: ReactNode }) {
     </View>
   )
   return (
-    <Restaurant.Provider value={{ cart, setPortions, draft, setDraft, bookings, confirm, busy }}>
+    <Restaurant.Provider value={{ cart, setPortions, draft, setDraft, bookings, confirm, cancel, busy }}>
       {children}
     </Restaurant.Provider>
   )
