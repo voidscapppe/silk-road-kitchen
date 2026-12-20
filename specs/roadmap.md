@@ -10,9 +10,9 @@ Each phase has its own feature branch, requirements, implementation plan and val
 
 ## Phase 2 — [Menu and dish details](2026-12-20-menu/plan.md)
 
-- [ ] Define menu data and functions for integer quantities, lines and totals
-- [ ] Build grouped rows with thumbnails and a dish route
-- [ ] Add a portion selector, a way back and a booking button
+- [x] Define menu data and functions for integer quantities, lines and totals
+- [x] Build grouped rows with thumbnails and a dish route
+- [x] Add a portion selector, a way back and a booking button
 
 ## Phase 3 — [Book a table](2026-12-20-booking/plan.md)
 
