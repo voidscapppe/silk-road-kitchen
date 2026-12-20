@@ -10,6 +10,12 @@ Reserve a table at a Tashkent restaurant, order food in advance and keep a confi
   <img width="230" alt="Friday dinner receipt" src="docs/screenshots/Booking.png">
 </p>
 
+## Hand-drawn design
+
+[View the five-page PDF](docs/U2610278-Design.pdf) or [compare the nine drawings with the app screens](docs/README.md).
+
+The user flow follows a party of four through a Friday reservation at 19:00. The class diagram shows the data attached to each booking. The sequence diagram follows the availability check, the optional kitchen ticket and the return of the confirmation number.
+
 ## Run
 
 Use Node.js 24 with npm. From the directory containing package.json run the following commands.
