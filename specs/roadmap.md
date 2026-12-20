@@ -1,26 +1,35 @@
-# Roadmap
+# Roadmap · U2610278
 
-Phases are small: each one is a slice of the app that can be built, checked
-and merged on its own.
+Each phase has its own feature branch, requirements, implementation plan and validation record.
 
-## Phase 1 — Home screen
-- [ ] Remove the example code of the Expo template (`npm run reset-project`)
-- [ ] Tab bar with Home, Menu and My Bookings
-- [ ] Home screen as in `docs/wireframes/`: restaurant name, photo, opening
-      hours, "Book a table" and "View menu" buttons
+## Phase 1 — [Home screen](2026-12-20-home/plan.md)
 
-## Phase 2 — Menu
-- [ ] Mock data for menu items, following the `MenuItem` class
-- [ ] Menu screen grouped by category, with photo, name and price in UZS
-- [ ] Dish details screen
+- [ ] Reset the example project with npm run reset-project
+- [ ] Configure the Expo Router stack, tabs, fonts and colours
+- [ ] Add the restaurant photograph, opening hours and both primary routes
 
-## Phase 3 — Book a table
-- [ ] TODO: use your wireframes and the sequence diagram
+## Phase 2 — [Menu and dish details](2026-12-20-menu/plan.md)
 
-## Phase 4 — Pre-order
-- [ ] TODO
+- [ ] Define menu data and functions for integer quantities, lines and totals
+- [ ] Build grouped rows with thumbnails and a dish route
+- [ ] Add a portion selector, a way back and a booking button
 
-## Phase 5 — My Bookings
-- [ ] TODO
+## Phase 3 — [Book a table](2026-12-20-booking/plan.md)
 
-Later (not planned yet): online payment, reviews, loyalty points.
+- [ ] Model tables, customers, booking statuses and half-hour starts
+- [ ] Validate the form, check capacity and show a retry or a review route
+- [ ] Save a confirmed table locally and show its reference
+
+## Phase 4 — [Pre-order and confirmation](2026-12-20-pre-order/plan.md)
+
+- [ ] Calculate order lines, prices and preparation times
+- [ ] Implement review, inline dish selection and the two-hour rule
+- [ ] Save the booking with its optional meal, then show a numbered receipt
+
+## Phase 5 — [My bookings](2026-12-20-my-bookings/plan.md)
+
+- [ ] Handle empty, upcoming and historical bookings
+- [ ] Show confirmation details with a separate cancellation choice
+- [ ] Test the full path, reload, release and rebooking
+
+Later work could add shared inventory, reviews, online payment and loyalty points.
