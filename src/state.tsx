@@ -12,7 +12,7 @@ type Store = {
   draft: Draft
   setDraft: (draft: Draft) => void
   bookings: Booking[]
-  confirm: () => Promise<Booking>
+  confirm: (withFood: boolean) => Promise<Booking>
   busy: boolean
 }
 
@@ -63,8 +63,8 @@ export function RestaurantProvider({ children }: { children: ReactNode }) {
     setCart(current => changeQuantity(current, id, value))
   }
 
-  async function confirm() {
-    const booking = createBooking(draft, bookings)
+  async function confirm(withFood: boolean) {
+    const booking = createBooking(draft, bookings, Date.now(), withFood ? cart : {})
     await save([...bookings, booking])
     setCart({})
     setDraft(newDraft())

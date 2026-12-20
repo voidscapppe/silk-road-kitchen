@@ -1,4 +1,4 @@
-import { RestaurantProvider } from "@/state"
+import { RestaurantProvider } from '@/state'
 import { useFonts } from 'expo-font'
 import { Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'

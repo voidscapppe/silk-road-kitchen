@@ -22,9 +22,9 @@ Each phase has its own feature branch, requirements, implementation plan and val
 
 ## Phase 4 — [Pre-order and confirmation](2026-12-20-pre-order/plan.md)
 
-- [ ] Calculate order lines, prices and preparation times
-- [ ] Implement review, inline dish selection and the two-hour rule
-- [ ] Save the booking with its optional meal, then show a numbered receipt
+- [x] Calculate order lines, prices and preparation times
+- [x] Implement review, inline dish selection and the two-hour rule
+- [x] Save the booking with its optional meal, then show a numbered receipt
 
 ## Phase 5 — [My bookings](2026-12-20-my-bookings/plan.md)
 
