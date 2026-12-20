@@ -16,9 +16,9 @@ Each phase has its own feature branch, requirements, implementation plan and val
 
 ## Phase 3 — [Book a table](2026-12-20-booking/plan.md)
 
-- [ ] Model tables, customers, booking statuses and half-hour starts
-- [ ] Validate the form, check capacity and show a retry or a review route
-- [ ] Save a confirmed table locally and show its reference
+- [x] Model tables, customers, booking statuses and half-hour starts
+- [x] Validate the form, check capacity and show a retry or a review route
+- [x] Save a confirmed table locally and show its reference
 
 ## Phase 4 — [Pre-order and confirmation](2026-12-20-pre-order/plan.md)
 

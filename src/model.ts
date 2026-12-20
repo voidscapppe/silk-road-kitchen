@@ -46,3 +46,94 @@ export function total(items: OrderItem[]) {
 export function money(value: number) {
   return value.toLocaleString('en-US') + ' UZS'
 }
+
+export type Customer = { name: string, phone: string }
+export type Table = { number: number, seats: number }
+export type Slot = { date: string, time: string, guests: number }
+export type Draft = Slot & { customer: Customer }
+export type Booking = Draft & {
+  number: string
+  status: 'requested' | 'confirmed' | 'cancelled'
+  table: Table
+}
+
+export const tables: Table[] = [2, 2, 4, 4, 6].map((seats, i) => ({ number: i + 1, seats }))
+const minute = 60_000
+const serviceMinutes = 90
+
+function clock(minutes: number) {
+  const hour = String(Math.floor(minutes / 60)).padStart(2, '0')
+  return hour + ':' + String(minutes % 60).padStart(2, '0')
+}
+
+export const times = Array.from({ length: 22 }, (_, i) => clock(11 * 60 + i * 30))
+
+// All reservations use the restaurant clock even if the phone is elsewhere.
+export function startsAt(slot: Pick<Slot, 'date' | 'time'>) {
+  return Date.parse(slot.date + 'T' + slot.time + ':00+05:00')
+}
+
+export function dates(now = Date.now()) {
+  const today = now + 5 * 60 * minute
+  return Array.from({ length: 14 }, (_, i) =>
+    new Date(today + i * 24 * 60 * minute).toISOString().slice(0, 10))
+}
+
+export function prettyDate(date: string) {
+  const day = new Date(date + 'T00:00:00Z')
+  const weekday = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][day.getUTCDay()]
+  const month = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[day.getUTCMonth()]
+  return weekday + ', ' + day.getUTCDate() + ' ' + month
+}
+
+export function newDraft(now = Date.now()): Draft {
+  const days = dates(now)
+  // Start at the next Friday dinner that still allows a meal.
+  const date = days.find(day => prettyDate(day).startsWith('Fri') &&
+    startsAt({ date: day, time: '19:00' }) >= now + 120 * minute)
+  return { customer: { name: '', phone: '' }, date: date ?? days[1], time: '19:00', guests: 4 }
+}
+
+export function validate(draft: Draft, now = Date.now()): string {
+  const { customer, date, time, guests } = draft
+  if (!customer.name.trim()) return 'Enter your name.'
+  const phone = customer.phone.replace(/[ ()-]/g, '')
+  if (!/^\+?\d{9,15}$/.test(phone)) return 'Enter a phone number with 9 to 15 digits.'
+  if (!Number.isInteger(guests) || guests < 1 || guests > 6) return 'Choose 1 to 6 guests.'
+  if (!dates(now).includes(date) || !times.includes(time) || startsAt(draft) <= now)
+    return 'Choose a future time within the next 14 days.'
+  return ''
+}
+
+export function isFree(table: Table, slot: Slot, bookings: Booking[]) {
+  return !bookings.some(b => b.status === 'confirmed' && b.table.number === table.number &&
+    Math.abs(startsAt(b) - startsAt(slot)) < serviceMinutes * minute)
+}
+
+export function findFreeTable(slot: Slot, bookings: Booking[]) {
+  // Tables are ordered from smallest to largest.
+  return tables.find(t => t.seats >= slot.guests && isFree(t, slot, bookings))
+}
+
+export function nextFreeSlot(slot: Slot, bookings: Booking[], now = Date.now()) {
+  for (const date of dates(now)) {
+    for (const time of times) {
+      const candidate = { date, time, guests: slot.guests }
+      if (startsAt(candidate) <= Math.max(now, startsAt(slot))) continue
+      if (findFreeTable(candidate, bookings)) return candidate
+    }
+  }
+  return undefined
+}
+
+export function createBooking(draft: Draft, bookings: Booking[], now = Date.now()): Booking {
+  const error = validate(draft, now)
+  if (error) throw new Error(error)
+  const table = findFreeTable(draft, bookings)
+  if (!table) throw new Error('This slot is full. Please choose a different time.')
+  const booking: Booking = {
+    ...draft, customer: { name: draft.customer.name.trim(), phone: draft.customer.phone.trim() },
+    number: 'SK-' + String(bookings.length + 1).padStart(4, '0'), table, status: 'requested',
+  }
+  return { ...booking, status: 'confirmed' }
+}
