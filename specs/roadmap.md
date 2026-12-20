@@ -4,9 +4,9 @@ Each phase has its own feature branch, requirements, implementation plan and val
 
 ## Phase 1 — [Home screen](2026-12-20-home/plan.md)
 
-- [ ] Reset the example project with npm run reset-project
-- [ ] Configure the Expo Router stack, tabs, fonts and colours
-- [ ] Add the restaurant photograph, opening hours and both primary routes
+- [x] Reset the example project with npm run reset-project
+- [x] Configure the Expo Router stack, tabs, fonts and colours
+- [x] Add the restaurant photograph, opening hours and both primary routes
 
 ## Phase 2 — [Menu and dish details](2026-12-20-menu/plan.md)
 
