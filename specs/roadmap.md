@@ -28,8 +28,8 @@ Each phase has its own feature branch, requirements, implementation plan and val
 
 ## Phase 5 — [My bookings](2026-12-20-my-bookings/plan.md)
 
-- [ ] Handle empty, upcoming and historical bookings
-- [ ] Show confirmation details with a separate cancellation choice
-- [ ] Test the full path, reload, release and rebooking
+- [x] Handle empty, upcoming and historical bookings
+- [x] Show confirmation details with a separate cancellation choice
+- [x] Test the full path, reload, release and rebooking
 
 Later work could add shared inventory, reviews, online payment and loyalty points.
