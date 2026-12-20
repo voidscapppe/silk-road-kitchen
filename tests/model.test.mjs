@@ -21,3 +21,49 @@ test('quantities can be removed, are bounded, and reject fractional portions', (
   assert.deepEqual(changeQuantity(cart, 'other', 1), cart)
   assert.equal(total(itemsFor({})), 0)
 })
+
+import { times, dates, newDraft, isFree, findFreeTable, createBooking, nextFreeSlot,
+  validate, prettyDate, startsAt, tables } from '../src/model.ts'
+
+const now = Date.parse('2026-12-20T09:00:00Z')
+const friday = { ...newDraft(now), customer: { name: 'Guest', phone: '+998 00 000 00 00' } }
+function fillSlot() {
+  const list = []
+  for (let i = 0; i < 3; ++i) list.push(createBooking(friday, list, now))
+  return list
+}
+
+test('restaurant dates, hours and next eligible Friday use Tashkent time', () => {
+  assert.equal(dates(Date.parse('2026-12-31T19:00:00Z'))[0], '2027-01-01')
+  assert.equal(prettyDate(friday.date), 'Fri, 25 Dec')
+  assert.equal(startsAt(friday), Date.parse('2026-12-25T14:00:00Z'))
+  assert.equal(newDraft(startsAt(friday)).date, '2027-01-01')
+  assert.equal(times[0], '11:00')
+  assert.equal(times.at(-1), '21:30')
+})
+
+test('block expired slots, after hours, invalid contacts and impossible parties', () => {
+  assert.equal(validate(friday, now), '')
+  assert.ok(validate(friday, startsAt(friday)))
+  for (const update of [
+    { time: '22:00' }, { guests: 7 }, { guests: 0 }, { date: '2027-02-01' },
+    { customer: { ...friday.customer, phone: '1234abcd' } },
+    { customer: { ...friday.customer, name: ' ' } },
+  ]) assert.throws(() => createBooking({ ...friday, ...update }, [], now))
+})
+
+test('one table per party, smallest fit first, reject conflicts and suggest a retry', () => {
+  const list = fillSlot()
+  assert.deepEqual(list.map(b => b.table.number), [3, 4, 5])
+  assert.equal(findFreeTable(friday, list), undefined)
+  assert.equal(findFreeTable({ ...friday, guests: 2 }, list).number, 1)
+  assert.throws(() => createBooking(friday, list, now))
+  assert.equal(nextFreeSlot(friday, list, now).time, '20:30')
+  assert.equal(nextFreeSlot({ ...friday, time: '21:30' }, list, now).date, '2026-12-26')
+})
+
+test('90 minutes is bookable, 60 minutes is an overlap in either direction', () => {
+  const list = fillSlot()
+  for (const time of ['18:00','20:00']) assert.equal(isFree(tables[2], { ...friday, time }, list), false)
+  for (const time of ['17:30','20:30']) assert.equal(isFree(tables[2], { ...friday, time }, list), true)
+})
