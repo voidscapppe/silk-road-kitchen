@@ -67,3 +67,28 @@ test('90 minutes is bookable, 60 minutes is an overlap in either direction', () 
   for (const time of ['18:00','20:00']) assert.equal(isFree(tables[2], { ...friday, time }, list), false)
   for (const time of ['17:30','20:30']) assert.equal(isFree(tables[2], { ...friday, time }, list), true)
 })
+
+import { prepareOrder, kitchenQueue, allowsFood } from '../src/model.ts'
+const food = { plov: 1, salad: 2 }
+
+test('two hours is inclusive for food, while a table alone remains available later', () => {
+  const cutoff = startsAt(friday) - 120 * 60000
+  assert.ok(allowsFood(friday, cutoff))
+  assert.equal(allowsFood(friday, cutoff + 1), false)
+  assert.throws(() => createBooking(friday, [], cutoff + 60000, food))
+  assert.equal(createBooking(friday, [], cutoff + 60000).preOrder, undefined)
+  assert.ok(createBooking(friday, [], cutoff, food).preOrder)
+})
+
+test('parallel preparation, no empty ticket, and individual quantities for the chef', () => {
+  assert.equal(prepareOrder(friday, {}), undefined)
+  assert.equal(prepareOrder(friday, { salad: 2 }).kitchenStart, '18:50')
+  const booking = createBooking(friday, [], now, food)
+  assert.equal(booking.preOrder.total, 82000)
+  const tickets = kitchenQueue([booking, createBooking(friday, [booking], now)], now)
+  assert.deepEqual(tickets, [{
+    reference: 'SK-0001', table: 3, date: '2026-12-25', serve: '19:00', start: '18:00',
+    dishes: [{ name: 'Wedding plov', quantity: 1 }, { name: 'Achichuk salad', quantity: 2 }],
+  }])
+  assert.deepEqual(kitchenQueue([booking], startsAt(friday)), [])
+})

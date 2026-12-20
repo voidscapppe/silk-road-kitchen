@@ -51,7 +51,9 @@ export type Customer = { name: string, phone: string }
 export type Table = { number: number, seats: number }
 export type Slot = { date: string, time: string, guests: number }
 export type Draft = Slot & { customer: Customer }
+export type PreOrder = { items: OrderItem[], total: number, kitchenStart: string }
 export type Booking = Draft & {
+  preOrder?: PreOrder
   number: string
   status: 'requested' | 'confirmed' | 'cancelled'
   table: Table
@@ -126,12 +128,40 @@ export function nextFreeSlot(slot: Slot, bookings: Booking[], now = Date.now()) 
   return undefined
 }
 
-export function createBooking(draft: Draft, bookings: Booking[], now = Date.now()): Booking {
+export function allowsFood(slot: Slot, now = Date.now()) {
+  return startsAt(slot) - now >= 120 * minute
+}
+
+export function prepareOrder(slot: Slot, cart: Cart): PreOrder | undefined {
+  const items = itemsFor(cart)
+  if (!items.length) return undefined
+  const [hour, minutes] = slot.time.split(':').map(Number)
+  // Dishes are cooked in parallel.
+  const longest = Math.max(...items.map(item => item.dish.prepMinutes))
+  return { items, total: total(items), kitchenStart: clock(hour * 60 + minutes - longest) }
+}
+
+// A local ticket contains only what the kitchen needs.
+export function kitchenQueue(bookings: Booking[], now = Date.now()) {
+  return bookings.flatMap(b => {
+    if (!b.preOrder || b.status !== 'confirmed' || startsAt(b) <= now) return []
+    return [{
+      reference: b.number, table: b.table.number, date: b.date, serve: b.time,
+      start: b.preOrder.kitchenStart,
+      dishes: b.preOrder.items.map(item => ({ name: item.dish.name, quantity: item.quantity })),
+    }]
+  })
+}
+
+export function createBooking(draft: Draft, bookings: Booking[], now = Date.now(), cart: Cart = {}): Booking {
   const error = validate(draft, now)
   if (error) throw new Error(error)
   const table = findFreeTable(draft, bookings)
   if (!table) throw new Error('This slot is full. Please choose a different time.')
+  const preOrder = prepareOrder(draft, cart)
+  if (preOrder && !allowsFood(draft, now)) throw new Error('Pre-orders need at least two hours of notice.')
   const booking: Booking = {
+    preOrder,
     ...draft, customer: { name: draft.customer.name.trim(), phone: draft.customer.phone.trim() },
     number: 'SK-' + String(bookings.length + 1).padStart(4, '0'), table, status: 'requested',
   }
