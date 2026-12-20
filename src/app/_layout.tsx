@@ -1,3 +1,4 @@
+import { RestaurantProvider } from "@/state"
 import { useFonts } from 'expo-font'
 import { Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
@@ -15,7 +16,9 @@ export default function RootLayout() {
     <View style={styles.background}>
       <StatusBar style="dark" />
       <View style={styles.phone}>
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.paper } }} />
+        <RestaurantProvider>
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.paper } }} />
+        </RestaurantProvider>
       </View>
     </View>
   )
